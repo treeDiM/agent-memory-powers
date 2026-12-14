@@ -35,7 +35,7 @@ Organisation documentaire : **Agent Memory Powers 1.1**
 * Les arbitrages rendus pendant le brainstorming sont notés par l'agent dans le chapitre final `# Arbitrages rendus pendant l'étude` du work item.
 * Quand l'utilisateur valide la `20-specs`, Superpowers produit un plan d'exécution dans `30-plans` et l'agent met à jour `docs/30-plans/README.md`
 * Quand Superpowers **lance le développement**, il applique les consignes suivantes :
-	* Always create a Git Branch that includes the work item identifier.
+	* **Always create a Git Branch** that includes the work item identifier.
 	* **Clean context**: Give sub-agent only needed context.
 	* **Adaptive effort**: Match model power and reasoning depth to task difficulty.
 	* **Strict review**: Check each delivery yourself. Reject if specs or edge cases fail. Fix before next step. 
