@@ -44,7 +44,7 @@ flowchart TD
 ```
 
 1. **Vous rédigez une demande.** `/create-work-item <titre>` crée un work item numéroté avec son front matter ; vous en écrivez le corps. Ou importez un ticket Jira existant avec `/create-work-item-from-jira <clé>`.
-2. **Superpowers en fait le brainstorming avec vous**, consigne vos arbitrages en fin de work item, et le classe dans le champ `superpowers-class` du front matter :
+2. **Superpowers en fait le brainstorming avec vous**, consigne vos arbitrages en fin de work item, et le classe dans le champ `superpowers-class` du front matter ; l'agent passe alors le work item à `in-progress` :
 
    | Classe | Nature du travail | Suite |
    |---|---|---|
@@ -52,10 +52,10 @@ flowchart TD
    | `bounded` | Un changement bien cerné dans du code existant | Développement direct |
    | `architectural` | Nouveau projet, nouveau sous-système ou changement architectural | Spécification, puis plan, puis développement |
 
-3. **Spécification, puis plan.** Pour un travail architectural, Superpowers écrit une spécification dans `docs/20-specs` (*ce qui doit être vrai*), et l'agent passe le work item à `in-progress`. Une fois la spécification validée par vous, Superpowers écrit un plan d'exécution dans `docs/30-plans` (*comment y arriver*).
-4. **Développement**, une fois le plan validé, selon cinq consignes inscrites dans `AGENTS.md` :
-   - **Sequential only** — une tâche à la fois, jamais en parallèle ;
-   - **Clean context** — chaque sous-agent ne reçoit que le contexte utile, avec les specs ;
+3. **Spécification, puis plan.** Pour un travail architectural, Superpowers écrit une spécification dans `docs/20-specs` (*ce qui doit être vrai*). Une fois la spécification validée par vous, Superpowers écrit un plan d'exécution dans `docs/30-plans` (*comment y arriver*).
+4. **Développement**, une fois le plan validé — ou directement pour un `bounded` —, selon cinq consignes inscrites dans `AGENTS.md` :
+   - **Branche** — toujours une branche Git dont le nom contient l'identifiant du work item ;
+   - **Clean context** — chaque sous-agent ne reçoit que le contexte utile ;
    - **Adaptive effort** — puissance du modèle et profondeur de raisonnement adaptées à la difficulté de la tâche ;
    - **Strict review** — chaque livraison est vérifiée, rejetée si les specs ou les cas limites échouent, et corrigée avant l'étape suivante ;
    - **Compact memory** — le résultat validé est résumé dans le contexte principal, les logs intermédiaires sont abandonnés.
@@ -128,6 +128,7 @@ id: PRJ-0001
 title: "Corriger le délai de connexion sur réseau lent"
 status: new
 superpowers-class: 
+version: 
 tags: []
 ---
 ```
@@ -137,12 +138,12 @@ tags: []
 | `draft` | Vous |
 | `new` | La skill de création |
 | `deferred` | Vous |
-| `in-progress` | L'agent, à l'écriture de la spécification dans `20-specs` |
+| `in-progress` | L'agent, dès que la `superpowers-class` est déterminée |
 | `review` | L'agent, quand Superpowers arrive à la revue de code |
-| `done` | L'agent, au commit final du développement |
+| `done` | L'agent, au commit final du développement ou, pour un `spike`, quand sa réponse est rendue |
 | `canceled` | Vous |
 
-`superpowers-class` est attribué par Superpowers lors de la classification. Les `tags` sont tenus par vous ; l'agent peut en proposer.
+`superpowers-class` est attribué par Superpowers lors de la classification. `version` porte la version du programme que le work item produira : vide à la création, l'agent la renseigne au brainstorming une fois que vous avez tranché entre mineure et patch ; elle reste vide si le work item ne change pas l'exécutable. Les `tags` sont tenus par vous ; l'agent peut en proposer.
 
 Deux familles de work items cohabitent :
 
@@ -222,9 +223,9 @@ Agent Memory Powers s'installe **dans un projet existant** : on y ajoute ses fic
 ## Une journée avec Agent Memory Powers
 
 1. `/create-work-item Corriger le délai de connexion sur réseau lent` crée `docs/10-work-items/PRJ-0001-corriger-le-delai-de-connexion-sur-reseau-lent.md`. Vous décrivez le problème dans son corps.
-2. Vous demandez à Claude de faire le brainstorming du work item `PRJ-0001` avec Superpowers. Il lit le work item, pose ses questions, consigne vos arbitrages en fin de work item, et le classe — disons `architectural`.
-3. Superpowers écrit `docs/20-specs/YYMMDD-PRJ-0001-delai-de-connexion.md`, et l'agent passe le work item à `in-progress`. Vous relisez et validez la spécification.
-4. Superpowers écrit le plan d'exécution dans `docs/30-plans/`. Vous le validez, et le développement démarre, une tâche à la fois, chacune revue avant la suivante.
+2. Vous demandez à Claude de faire le brainstorming du work item `PRJ-0001` avec Superpowers. Il lit le work item, pose ses questions, consigne vos arbitrages en fin de work item, et le classe — disons `architectural`. L'agent passe le work item à `in-progress`.
+3. Superpowers écrit `docs/20-specs/YYMMDD-PRJ-0001-delai-de-connexion.md`. Vous relisez et validez la spécification.
+4. Superpowers écrit le plan d'exécution dans `docs/30-plans/`. Vous le validez, et le développement démarre sur une branche qui porte `PRJ-0001`, chaque tâche revue avant la suivante.
 5. En chemin, l'agent propose une ADR quand vous arrêtez une stratégie de nouvelle tentative, met à jour la référence technique sur le réseau, et trace le changement dans `CHANGELOG.md` en face de `PRJ-0001`.
 6. Au commit final, le work item passe à `done`. La semaine suivante, une session toute neuve retrouve la demande, la spécification, le plan, la décision et la référence à jour, exactement là où elle les attend.
 
